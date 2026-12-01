@@ -51,8 +51,8 @@ Read from the public spec (`https://api.stirling.com/v1/api-docs`, version 3.5.0
 
 ## Decisions
 
-- Requests are synchronous with a 20 minute limit. Asynchronous mode is to be
-  re-evaluated after a live test with long OCR jobs.
+- Requests stay synchronous, with a 20 minute limit (decided on 2026-12-01).
+  Asynchronous jobs are not part of the base.
 - Results go next to the source, or to Downloads when they cannot be saved there or
   there is no source file.
 - The Stirling desktop app is not a supported backend: no documented local API.

@@ -1,8 +1,8 @@
 import { Form } from "@raycast/api";
-import { ToolForm } from "./components/ToolForm";
+import { ToolForm, type ToolValues } from "./components/ToolForm";
 import { redact } from "./lib/tools";
 
-interface Values extends Form.Values {
+interface Values extends ToolValues {
   terms: string;
   useRegex: boolean;
   wholeWordSearch: boolean;
@@ -15,8 +15,15 @@ export default function Command() {
     <ToolForm<Values>
       submitTitle="Redact PDF"
       progressTitle="Redacting PDF"
-      validate={({ terms }) => (cleanTerms(terms) ? undefined : "Enter at least one term")}
-      buildRequests={(files, { terms, useRegex, wholeWordSearch, caseSensitive, convertPDFToImage }) =>
+      initialValues={{
+        terms: "",
+        useRegex: false,
+        wholeWordSearch: false,
+        caseSensitive: false,
+        convertPDFToImage: false,
+      }}
+      validate={({ terms }) => ({ terms: cleanTerms(terms) ? undefined : "Enter at least one term" })}
+      buildRequests={({ files, terms, useRegex, wholeWordSearch, caseSensitive, convertPDFToImage }) =>
         files.map((file) =>
           redact(file, {
             listOfText: cleanTerms(terms),
@@ -28,17 +35,20 @@ export default function Command() {
         )
       }
     >
-      <Form.TextArea id="terms" title="Text to Redact" placeholder="One term per line" />
-      <Form.Checkbox id="useRegex" label="Use regular expressions" defaultValue={false} />
-      <Form.Checkbox id="wholeWordSearch" label="Match whole words only" defaultValue={false} />
-      <Form.Checkbox id="caseSensitive" label="Match case" defaultValue={false} />
-      <Form.Checkbox
-        id="convertPDFToImage"
-        label="Convert pages to images"
-        info="No text stays selectable in the result."
-        defaultValue={false}
-      />
-      <Form.Description text="Only text can be found: run OCR first on scanned pages, and check the result before sharing it." />
+      {({ item }) => (
+        <>
+          <Form.TextArea title="Text to Redact" placeholder="One term per line" {...item("terms")} />
+          <Form.Checkbox label="Use regular expressions" {...item("useRegex")} />
+          <Form.Checkbox label="Match whole words only" {...item("wholeWordSearch")} />
+          <Form.Checkbox label="Match case" {...item("caseSensitive")} />
+          <Form.Checkbox
+            label="Convert pages to images"
+            info="No text stays selectable in the result."
+            {...item("convertPDFToImage")}
+          />
+          <Form.Description text="Only text can be found: run OCR first on scanned pages, and check the result before sharing it." />
+        </>
+      )}
     </ToolForm>
   );
 }

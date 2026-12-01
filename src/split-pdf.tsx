@@ -1,10 +1,14 @@
 import { Form } from "@raycast/api";
-import { useState } from "react";
-import { ToolForm } from "./components/ToolForm";
+import { ToolForm, type ToolValues } from "./components/ToolForm";
 import { splitAfterPages, splitBy, type SplitType } from "./lib/tools";
 import { isPositiveInteger, isSize, isSplitPoints, sortSplitPoints } from "./lib/validation";
 
 type Mode = "after" | SplitType;
+
+interface Values extends ToolValues {
+  mode: string;
+  value: string;
+}
 
 const FIELDS: Record<
   Mode,
@@ -22,29 +26,40 @@ const FIELDS: Record<
 };
 
 export default function Command() {
-  const [mode, setMode] = useState<Mode>("after");
-  const field = FIELDS[mode];
-
   return (
-    <ToolForm<{ mode: Mode; value: string }>
+    <ToolForm<Values>
       submitTitle="Split PDF"
       progressTitle="Splitting PDF"
-      validate={({ value }) => (field.isValid(value) ? undefined : field.problem)}
-      buildRequests={(files, values) => {
-        const value = values.value.replace(/\s/g, "");
+      initialValues={{ mode: "after", value: "" }}
+      validate={({ mode, value }) => {
+        const field = FIELDS[mode as Mode];
+        return { value: field.isValid(value) ? undefined : field.problem };
+      }}
+      buildRequests={({ files, mode, value }) => {
+        const compact = value.replace(/\s/g, "");
         return files.map((file) =>
-          values.mode === "after" ? splitAfterPages(file, sortSplitPoints(value)) : splitBy(file, values.mode, value),
+          mode === "after"
+            ? splitAfterPages(file, sortSplitPoints(compact))
+            : splitBy(file, mode as SplitType, compact),
         );
       }}
     >
-      <Form.Dropdown id="mode" title="Split" value={mode} onChange={(value) => setMode(value as Mode)}>
-        <Form.Dropdown.Item value="after" title="After Given Pages" />
-        <Form.Dropdown.Item value="size" title="By File Size" />
-        <Form.Dropdown.Item value="pages" title="By Pages per File" />
-        <Form.Dropdown.Item value="files" title="By Number of Files" />
-      </Form.Dropdown>
-      <Form.TextField id="value" title={field.title} placeholder={field.placeholder} />
-      <Form.Description text="The result is a ZIP file saved next to the original." />
+      {({ values, item }) => (
+        <>
+          <Form.Dropdown title="Split" {...item("mode")}>
+            <Form.Dropdown.Item value="after" title="After Given Pages" />
+            <Form.Dropdown.Item value="size" title="By File Size" />
+            <Form.Dropdown.Item value="pages" title="By Pages per File" />
+            <Form.Dropdown.Item value="files" title="By Number of Files" />
+          </Form.Dropdown>
+          <Form.TextField
+            title={FIELDS[values.mode as Mode].title}
+            placeholder={FIELDS[values.mode as Mode].placeholder}
+            {...item("value")}
+          />
+          <Form.Description text="The result is a ZIP file saved next to the original." />
+        </>
+      )}
     </ToolForm>
   );
 }

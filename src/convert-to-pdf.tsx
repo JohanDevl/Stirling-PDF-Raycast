@@ -1,6 +1,5 @@
 import { Form } from "@raycast/api";
-import { useState } from "react";
-import { ToolForm } from "./components/ToolForm";
+import { ToolForm, type ToolValues } from "./components/ToolForm";
 import { filterFiles, IMAGE_EXTENSIONS, sortByName } from "./lib/finder";
 import { imagesToPdf, officeToPdf, urlToPdf } from "./lib/tools";
 
@@ -25,56 +24,57 @@ const EXTENSIONS: Record<Source, string[] | null> = { office: OFFICE_EXTENSIONS,
 
 const SELECTABLE_EXTENSIONS = [...OFFICE_EXTENSIONS, ...IMAGE_EXTENSIONS];
 
-interface Values extends Form.Values {
-  url?: string;
-  fitOption?: string;
-  autoRotate?: boolean;
+interface Values extends ToolValues {
+  source: string;
+  url: string;
+  fitOption: string;
+  autoRotate: boolean;
 }
 
 export default function Command() {
-  const [source, setSource] = useState<Source>("office");
-
   return (
     <ToolForm<Values>
       submitTitle="Convert to PDF"
       progressTitle="Converting to PDF"
-      extensions={EXTENSIONS[source]}
+      initialValues={{ source: "office", url: "", fitOption: "maintainAspectRatio", autoRotate: false }}
+      acceptedExtensions={({ source }) => EXTENSIONS[source as Source]}
       selectableExtensions={SELECTABLE_EXTENSIONS}
-      onSelection={(files) => {
-        if (files.length > 0 && filterFiles(files, IMAGE_EXTENSIONS).length === files.length) setSource("images");
-      }}
-      validate={({ url }) => (source === "url" && !isWebUrl(url) ? "Enter a URL starting with http(s)://" : undefined)}
-      buildRequests={(files, values) => {
-        if (source === "url") return [urlToPdf((values.url ?? "").trim())];
+      valuesForSelection={(files) =>
+        files.length > 0 && filterFiles(files, IMAGE_EXTENSIONS).length === files.length ? { source: "images" } : {}
+      }
+      validate={({ source, url }) => ({
+        url: source === "url" && !isWebUrl(url) ? "Enter a URL starting with http(s)://" : undefined,
+      })}
+      buildRequests={({ source, files, url, fitOption, autoRotate }) => {
+        if (source === "url") return [urlToPdf(url.trim())];
         if (source === "office") return files.map(officeToPdf);
-        return [
-          imagesToPdf(sortByName(files), {
-            fitOption: values.fitOption ?? "maintainAspectRatio",
-            autoRotate: values.autoRotate ?? false,
-          }),
-        ];
+        return [imagesToPdf(sortByName(files), { fitOption, autoRotate })];
       }}
     >
-      <Form.Dropdown id="source" title="Source" value={source} onChange={(value) => setSource(value as Source)}>
-        <Form.Dropdown.Item value="office" title="Documents" />
-        <Form.Dropdown.Item value="images" title="Images" />
-        <Form.Dropdown.Item value="url" title="Web Page" />
-      </Form.Dropdown>
-      {source === "images" && (
+      {({ values, item }) => (
         <>
-          <Form.Description text="All images go into one PDF, sorted by file name." />
-          <Form.Dropdown id="fitOption" title="Fit" defaultValue="maintainAspectRatio">
-            <Form.Dropdown.Item value="maintainAspectRatio" title="Keep Proportions" />
-            <Form.Dropdown.Item value="fillPage" title="Fill the Page" />
-            <Form.Dropdown.Item value="fitDocumentToImage" title="Page Size from Image" />
+          <Form.Dropdown title="Source" {...item("source")}>
+            <Form.Dropdown.Item value="office" title="Documents" />
+            <Form.Dropdown.Item value="images" title="Images" />
+            <Form.Dropdown.Item value="url" title="Web Page" />
           </Form.Dropdown>
-          <Form.Checkbox id="autoRotate" label="Rotate images to fit the page" defaultValue={false} />
-        </>
-      )}
-      {source === "url" && (
-        <>
-          <Form.TextField id="url" title="URL" placeholder="https://example.com" />
-          <Form.Description text="Saved in Downloads. Many servers disable this tool, Stirling Cloud included." />
+          {values.source === "images" && (
+            <>
+              <Form.Description text="All images go into one PDF, sorted by file name." />
+              <Form.Dropdown title="Fit" {...item("fitOption")}>
+                <Form.Dropdown.Item value="maintainAspectRatio" title="Keep Proportions" />
+                <Form.Dropdown.Item value="fillPage" title="Fill the Page" />
+                <Form.Dropdown.Item value="fitDocumentToImage" title="Page Size from Image" />
+              </Form.Dropdown>
+              <Form.Checkbox label="Rotate images to fit the page" {...item("autoRotate")} />
+            </>
+          )}
+          {values.source === "url" && (
+            <>
+              <Form.TextField title="URL" placeholder="https://example.com" {...item("url")} />
+              <Form.Description text="Saved in Downloads. Many servers disable this tool, Stirling Cloud included." />
+            </>
+          )}
         </>
       )}
     </ToolForm>

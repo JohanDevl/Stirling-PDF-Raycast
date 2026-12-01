@@ -22,3 +22,24 @@ export function isSize(value: string): boolean {
 export function isPositiveInteger(value: string): boolean {
   return /^[1-9]\d*$/.test(value.trim());
 }
+
+interface Protection {
+  password: string;
+  confirmation: string;
+  ownerPassword: string;
+  preventPrinting: boolean;
+  preventModify: boolean;
+  preventExtractContent: boolean;
+}
+
+/** Problems by field for a password to add. */
+export function protectionProblems(values: Protection): Partial<Record<keyof Protection, string>> {
+  const { password, confirmation, ownerPassword } = values;
+  const hasRestrictions = values.preventPrinting || values.preventModify || values.preventExtractContent;
+  const problems: Partial<Record<keyof Protection, string>> = {};
+  if (!password && !ownerPassword) problems.password = "Enter a password";
+  if (password !== confirmation) problems.confirmation = "The passwords do not match";
+  if (hasRestrictions && !ownerPassword) problems.ownerPassword = "Restrictions need a permissions password";
+  if (ownerPassword && ownerPassword === password) problems.ownerPassword = "Must differ from the password to open";
+  return problems;
+}

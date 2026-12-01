@@ -1,5 +1,5 @@
 import { Form } from "@raycast/api";
-import { ToolForm } from "./components/ToolForm";
+import { ToolForm, type ToolValues } from "./components/ToolForm";
 import { ocr } from "./lib/tools";
 
 const LANGUAGES = [
@@ -19,7 +19,7 @@ const LANGUAGES = [
   ["kor", "Korean"],
 ];
 
-interface Values extends Form.Values {
+interface Values extends ToolValues {
   languages: string[];
   ocrType: string;
   deskew: boolean;
@@ -31,27 +31,32 @@ export default function Command() {
     <ToolForm<Values>
       submitTitle="Run OCR"
       progressTitle="Running OCR"
-      validate={({ languages }) => (languages.length > 0 ? undefined : "Choose at least one language")}
-      buildRequests={(files, { languages, ocrType, deskew, rotatePages }) =>
+      initialValues={{ languages: ["fra", "eng"], ocrType: "skip-text", deskew: false, rotatePages: false }}
+      validate={({ languages }) => ({ languages: languages?.length ? undefined : "Choose at least one language" })}
+      buildRequests={({ files, languages, ocrType, deskew, rotatePages }) =>
         files.map((file) => ocr(file, { languages, ocrType, deskew, rotatePages }))
       }
     >
-      <Form.TagPicker
-        id="languages"
-        title="Languages"
-        defaultValue={["fra", "eng"]}
-        info="Languages that are not installed on the server are ignored."
-      >
-        {LANGUAGES.map(([value, title]) => (
-          <Form.TagPicker.Item key={value} value={value} title={title} />
-        ))}
-      </Form.TagPicker>
-      <Form.Dropdown id="ocrType" title="Pages" defaultValue="skip-text">
-        <Form.Dropdown.Item value="skip-text" title="Only Pages without Text" />
-        <Form.Dropdown.Item value="force-ocr" title="Every Page" />
-      </Form.Dropdown>
-      <Form.Checkbox id="deskew" label="Straighten pages" defaultValue={false} />
-      <Form.Checkbox id="rotatePages" label="Correct page orientation" defaultValue={false} />
+      {({ item }) => (
+        <>
+          <Form.TagPicker
+            title="Languages"
+            placeholder="Choose languages"
+            info="Languages that are not installed on the server are ignored."
+            {...item("languages")}
+          >
+            {LANGUAGES.map(([value, title]) => (
+              <Form.TagPicker.Item key={value} value={value} title={title} />
+            ))}
+          </Form.TagPicker>
+          <Form.Dropdown title="Pages" {...item("ocrType")}>
+            <Form.Dropdown.Item value="skip-text" title="Only Pages without Text" />
+            <Form.Dropdown.Item value="force-ocr" title="Every Page" />
+          </Form.Dropdown>
+          <Form.Checkbox label="Straighten pages" {...item("deskew")} />
+          <Form.Checkbox label="Correct page orientation" {...item("rotatePages")} />
+        </>
+      )}
     </ToolForm>
   );
 }

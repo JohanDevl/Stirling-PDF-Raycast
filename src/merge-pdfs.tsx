@@ -1,4 +1,5 @@
 import { Action, ActionPanel, Form, Icon, Keyboard, List, useNavigation } from "@raycast/api";
+import { useForm } from "@raycast/utils";
 import { useEffect, useState } from "react";
 import { basename, dirname } from "node:path";
 import { filterFiles, getSelectedFiles, PDF_EXTENSIONS, sortByName } from "./lib/finder";
@@ -63,12 +64,14 @@ export default function Command() {
       selectedItemId={selectedId}
       searchBarPlaceholder="Files are merged from top to bottom"
     >
-      <List.EmptyView
-        icon={Icon.Document}
-        title="No PDF to merge"
-        description="Select PDF files in Finder or add them here."
-        actions={<ActionPanel>{addAction}</ActionPanel>}
-      />
+      {!isLoading && (
+        <List.EmptyView
+          icon={Icon.Document}
+          title="No PDF to merge"
+          description="Select PDF files in Finder or add them here."
+          actions={<ActionPanel>{addAction}</ActionPanel>}
+        />
+      )}
       {files.map((file, index) => (
         <List.Item
           key={file}
@@ -117,6 +120,7 @@ function MergeOptionsForm({ count, onMerge }: { count: number; onMerge: (options
   const { pop } = useNavigation();
   return (
     <Form
+      navigationTitle="Merge Options"
       actions={
         <ActionPanel>
           <Action.SubmitForm
@@ -138,24 +142,28 @@ function MergeOptionsForm({ count, onMerge }: { count: number; onMerge: (options
 
 function AddFiles({ onAdd }: { onAdd: (paths: string[]) => void }) {
   const { pop } = useNavigation();
-  const [error, setError] = useState<string>();
+  const { handleSubmit, itemProps } = useForm<{ files: string[] }>({
+    initialValues: { files: [] },
+    validation: {
+      files: (files) =>
+        filterFiles(files ?? [], PDF_EXTENSIONS).length > 0 ? undefined : "Choose at least one PDF file",
+    },
+    onSubmit({ files }) {
+      onAdd(filterFiles(files, PDF_EXTENSIONS));
+      pop();
+    },
+  });
+
   return (
     <Form
+      navigationTitle="Add Files"
       actions={
         <ActionPanel>
-          <Action.SubmitForm
-            title="Add Files"
-            onSubmit={({ files }: { files: string[] }) => {
-              const pdfs = filterFiles(files, PDF_EXTENSIONS);
-              if (pdfs.length === 0) return setError("Choose at least one PDF file");
-              onAdd(pdfs);
-              pop();
-            }}
-          />
+          <Action.SubmitForm title="Add Files" onSubmit={handleSubmit} />
         </ActionPanel>
       }
     >
-      <Form.FilePicker id="files" title="PDF Files" error={error} onChange={() => setError(undefined)} />
+      <Form.FilePicker title="PDF Files" canChooseDirectories={false} {...itemProps.files} />
     </Form>
   );
 }

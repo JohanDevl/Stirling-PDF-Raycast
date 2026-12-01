@@ -1,8 +1,8 @@
 import { Form } from "@raycast/api";
-import { ToolForm } from "./components/ToolForm";
+import { ToolForm, type ToolValues } from "./components/ToolForm";
 import { sanitize } from "./lib/tools";
 
-interface Values extends Form.Values {
+interface Values extends ToolValues {
   removeJavaScript: boolean;
   removeEmbeddedFiles: boolean;
   removeMetadata: boolean;
@@ -16,15 +16,29 @@ export default function Command() {
     <ToolForm<Values>
       submitTitle="Sanitize PDF"
       progressTitle="Sanitizing PDF"
-      validate={(values) => (Object.values(pickOptions(values)).some(Boolean) ? undefined : "Choose what to remove")}
-      buildRequests={(files, values) => files.map((file) => sanitize(file, pickOptions(values)))}
+      initialValues={{
+        removeJavaScript: true,
+        removeEmbeddedFiles: true,
+        removeMetadata: true,
+        removeXMPMetadata: true,
+        removeLinks: false,
+        removeFonts: false,
+      }}
+      validate={(values) => ({
+        removeJavaScript: Object.values(pickOptions(values)).some(Boolean) ? undefined : "Choose what to remove",
+      })}
+      buildRequests={(values) => values.files.map((file) => sanitize(file, pickOptions(values)))}
     >
-      <Form.Checkbox id="removeJavaScript" title="Remove" label="JavaScript" defaultValue={true} />
-      <Form.Checkbox id="removeEmbeddedFiles" label="Embedded files" defaultValue={true} />
-      <Form.Checkbox id="removeMetadata" label="Document metadata" defaultValue={true} />
-      <Form.Checkbox id="removeXMPMetadata" label="XMP metadata" defaultValue={true} />
-      <Form.Checkbox id="removeLinks" label="Links" defaultValue={false} />
-      <Form.Checkbox id="removeFonts" label="Fonts" defaultValue={false} />
+      {({ item }) => (
+        <>
+          <Form.Checkbox title="Remove" label="JavaScript" {...item("removeJavaScript")} />
+          <Form.Checkbox label="Embedded files" {...item("removeEmbeddedFiles")} />
+          <Form.Checkbox label="Document metadata" {...item("removeMetadata")} />
+          <Form.Checkbox label="XMP metadata" {...item("removeXMPMetadata")} />
+          <Form.Checkbox label="Links" {...item("removeLinks")} />
+          <Form.Checkbox label="Fonts" {...item("removeFonts")} />
+        </>
+      )}
     </ToolForm>
   );
 }
