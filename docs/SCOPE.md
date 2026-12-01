@@ -2,9 +2,11 @@
 
 ## Principles
 
-- The server URL is a preference (default proposed: `https://api.stirling.com`), so
-  the cloud API and self-hosted instances are both supported.
-- The API key is a Raycast password preference. It is never stored in this repository.
+- Two backends, chosen with a preference and switchable at any time: Stirling Cloud
+  (`https://api.stirling.com`) and a self-hosted server with its own URL.
+- Each backend has its own API key, stored as a Raycast password preference and only
+  sent to that backend. It is never stored in this repository. A self-hosted server
+  with login disabled needs no key.
 - Results are saved next to the source file and never overwrite it.
 - Input comes from the Finder selection, with a file picker as fallback.
 
@@ -38,14 +40,25 @@ Read from the public spec (`https://api.stirling.com/v1/api-docs`, version 3.5.0
 - Output: several endpoints declare `*/*`, or PDF, ZIP or image depending on the
   result. Derive the file name and extension from the response headers.
 - `GET /info/status` answers without a key; `GET /info/health` returns 401.
-- Single-file endpoints also accept `fileId`, described as usable after a job run in
-  async mode, and `general/job/{jobId}` routes exist. The operations inspected list no
-  parameter to enable async mode: to be confirmed.
+- `GET /config/endpoints-availability` answers without a key on the cloud. It reports
+  `url-to-pdf` as disabled by configuration there (2026-12-01).
+- Results keep the source name on several endpoints (for example compress), so the
+  extension adds a suffix.
+- `auto-redact` reports its match count in `X-Stirling-Redaction-Matches`
+  (Stirling source, `main` branch).
+- Asynchronous mode is documented (`?async=true`, then `general/job/{jobId}`). In the
+  source, a clustered server answers 410 when a poll reaches another node.
+
+## Decisions
+
+- Requests are synchronous with a 20 minute limit. Asynchronous mode is to be
+  re-evaluated after a live test with long OCR jobs.
+- Results go next to the source, or to Downloads when they cannot be saved there or
+  there is no source file.
+- The Stirling desktop app is not a supported backend: no documented local API.
 
 ## Open points
 
-- Default backend and key provisioning.
-- Cloud credit cost per operation.
-- Async or single long request for OCR and conversions.
-- In cloud mode, PDFs and entered passwords are sent to Stirling servers: state it in
-  the README before publishing.
+- Live test on both backends: no authenticated call has been made yet.
+- Cloud pricing: the docs state one credit per processed file, more for very long or
+  very large files. To be confirmed on the pricing page.

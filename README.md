@@ -1,7 +1,67 @@
 # Stirling PDF for Raycast
 
-Raycast extension to work on PDF files with [Stirling PDF](https://stirling.com):
-compress, merge, split, OCR, convert, protect, redact and sanitize, starting from
-the Finder selection.
+Work on PDF files with [Stirling PDF](https://stirling.com) from the Finder selection,
+on Stirling Cloud or on your own server.
 
-> Status: planning. No extension code yet. See [docs/SCOPE.md](docs/SCOPE.md).
+> Status: v1 in development. The extension has not been run against a live server yet.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| Compress PDF | Compresses the PDF files selected in Finder, without a window |
+| Merge PDFs | Orders several PDF files and merges them |
+| Split PDF | Splits after given pages, by size, by pages per file or by number of files |
+| OCR PDF | Makes scanned PDF files searchable |
+| Convert to PDF | Converts documents, images or a web page |
+| Convert from PDF | Converts to Word, OpenDocument, RTF, text, Markdown, images or PDF/A |
+| Organize Pages | Rotates, removes, extracts or reorders pages |
+| Protect / Unlock PDF | Adds or removes a password |
+| Redact PDF | Redacts words or regular expressions |
+| Sanitize PDF | Removes JavaScript, embedded files, metadata, links or fonts |
+
+Results are saved next to the original file, which is never overwritten. Split files and
+multiple images come as a ZIP file.
+
+## Setup
+
+Choose a backend in the extension preferences. Both can be configured, and you can
+switch at any time.
+
+| Backend | Server URL | API key |
+|---|---|---|
+| Stirling Cloud | Fixed (`https://api.stirling.com`) | Required |
+| Self-hosted, login enabled (Stirling default) | Yours | Required |
+| Self-hosted, login disabled | Yours | Not needed |
+
+Keys are created in Stirling under Settings > Preferences > API Keys. Each key is only
+sent to its own backend.
+
+## Privacy
+
+- **Stirling Cloud**: the PDF files you process and the passwords you enter are sent to
+  Stirling. According to its documentation, each processed file uses one credit, and very
+  long or very large files can use more.
+- **Self-hosted**: they are sent to your server. Use HTTPS unless the server is on your
+  machine or a network you trust, because the API key travels with each request.
+
+Passwords entered in forms are not stored by the extension.
+
+## Limits
+
+- Keep the Raycast window open while a form command runs: Raycast can stop a command
+  after its window closes.
+- Some tools can be disabled by the server. Web page conversion is disabled on Stirling
+  Cloud.
+- The Stirling PDF desktop app is not supported as a backend.
+
+## Development
+
+```bash
+npm install
+npm run dev
+```
+
+```bash
+npm run lint && npm test && npm run build
+```

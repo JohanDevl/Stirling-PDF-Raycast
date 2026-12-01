@@ -1,0 +1,209 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "stirling-pdf",
+  "title": "Stirling PDF",
+  "description": "Compress, merge, split, OCR, convert, protect, redact and sanitize PDF files with Stirling PDF, on the cloud API or your own server.",
+  "icon": "extension-icon.png",
+  "author": "xjo_nd",
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Productivity",
+    "Documentation"
+  ],
+  "keywords": [
+    "pdf",
+    "stirling",
+    "ocr",
+    "merge",
+    "split",
+    "compress",
+    "convert",
+    "redact"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "compress-pdf",
+      "title": "Compress PDF",
+      "subtitle": "Stirling PDF",
+      "description": "Compress the PDF files selected in Finder.",
+      "mode": "no-view",
+      "preferences": [
+        {
+          "name": "optimizeLevel",
+          "title": "Compression Level",
+          "description": "Higher levels give smaller files and lower image quality.",
+          "type": "dropdown",
+          "required": false,
+          "default": "5",
+          "data": [
+            {
+              "title": "1 (lightest)",
+              "value": "1"
+            },
+            {
+              "title": "2",
+              "value": "2"
+            },
+            {
+              "title": "3",
+              "value": "3"
+            },
+            {
+              "title": "4",
+              "value": "4"
+            },
+            {
+              "title": "5 (default)",
+              "value": "5"
+            },
+            {
+              "title": "6",
+              "value": "6"
+            },
+            {
+              "title": "7",
+              "value": "7"
+            },
+            {
+              "title": "8",
+              "value": "8"
+            },
+            {
+              "title": "9 (strongest)",
+              "value": "9"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "merge-pdfs",
+      "title": "Merge PDFs",
+      "subtitle": "Stirling PDF",
+      "description": "Order several PDF files and merge them into one.",
+      "mode": "view"
+    },
+    {
+      "name": "split-pdf",
+      "title": "Split PDF",
+      "subtitle": "Stirling PDF",
+      "description": "Split a PDF after given pages, by size, by pages per file or by number of files.",
+      "mode": "view"
+    },
+    {
+      "name": "ocr-pdf",
+      "title": "OCR PDF",
+      "subtitle": "Stirling PDF",
+      "description": "Make scanned PDF files searchable.",
+      "mode": "view"
+    },
+    {
+      "name": "convert-to-pdf",
+      "title": "Convert to PDF",
+      "subtitle": "Stirling PDF",
+      "description": "Convert Office documents, images or a web page to PDF.",
+      "mode": "view"
+    },
+    {
+      "name": "convert-from-pdf",
+      "title": "Convert from PDF",
+      "subtitle": "Stirling PDF",
+      "description": "Convert PDF files to Word, text, Markdown, images or PDF/A.",
+      "mode": "view"
+    },
+    {
+      "name": "organize-pages",
+      "title": "Organize Pages",
+      "subtitle": "Stirling PDF",
+      "description": "Rotate, remove, extract or reorder the pages of a PDF.",
+      "mode": "view"
+    },
+    {
+      "name": "protect-pdf",
+      "title": "Protect / Unlock PDF",
+      "subtitle": "Stirling PDF",
+      "description": "Add a password to PDF files or remove it.",
+      "mode": "view"
+    },
+    {
+      "name": "redact-pdf",
+      "title": "Redact PDF",
+      "subtitle": "Stirling PDF",
+      "description": "Redact words or patterns in PDF files.",
+      "mode": "view"
+    },
+    {
+      "name": "sanitize-pdf",
+      "title": "Sanitize PDF",
+      "subtitle": "Stirling PDF",
+      "description": "Remove JavaScript, embedded files, metadata, links or fonts from PDF files.",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "backend",
+      "title": "Backend",
+      "description": "Where PDF files are processed. With Stirling Cloud, files and passwords you enter are sent to Stirling. You can switch at any time.",
+      "type": "dropdown",
+      "required": true,
+      "data": [
+        {
+          "title": "Stirling Cloud",
+          "value": "cloud"
+        },
+        {
+          "title": "Self-hosted",
+          "value": "selfHosted"
+        }
+      ]
+    },
+    {
+      "name": "cloudApiKey",
+      "title": "Stirling Cloud API Key",
+      "description": "Required for Stirling Cloud. Create it in Stirling under Settings > Preferences > API Keys.",
+      "type": "password",
+      "required": false,
+      "placeholder": "Only for Stirling Cloud"
+    },
+    {
+      "name": "selfHostedUrl",
+      "title": "Self-hosted Server URL",
+      "description": "Required for a self-hosted server, for example http://localhost:8080.",
+      "type": "textfield",
+      "required": false,
+      "placeholder": "http://localhost:8080"
+    },
+    {
+      "name": "selfHostedApiKey",
+      "title": "Self-hosted API Key",
+      "description": "Needed only when login is enabled on your server.",
+      "type": "password",
+      "required": false,
+      "placeholder": "Leave empty if login is disabled"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.14.1",
+    "@raycast/utils": "^2.3.3"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.0",
+    "eslint": "^10.13.0",
+    "prettier": "^3.9.10",
+    "typescript": "^6.0.3",
+    "vitest": "^4.0.0"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint",
+    "test": "vitest run"
+  }
+}
