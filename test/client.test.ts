@@ -49,7 +49,7 @@ function sendFile(response: ServerResponse, fileName: string, headers: Record<st
     "Content-Disposition": `form-data; name="attachment"; filename="${fileName}"`,
     ...headers,
   });
-  response.end("result");
+  response.end("%PDF-1.7 result");
 }
 
 function failure(promise: Promise<unknown>): Promise<RequestError> {
@@ -370,6 +370,7 @@ test("a cancelled run sends nothing more and is reported as cancelled", async ()
 test.each([
   ["a login page", "text/html", "<html>"],
   ["an empty file", "application/pdf", ""],
+  ["the unchanged upload instead of a PDF", "application/pdf", "Plain text document"],
 ])("refuses %s as a result", async (_label, type, content) => {
   const backend = await serve((_request, response) => {
     response.writeHead(200, { "Content-Type": type });

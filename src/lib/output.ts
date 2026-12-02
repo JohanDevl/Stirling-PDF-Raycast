@@ -1,5 +1,5 @@
 import { constants, createWriteStream } from "node:fs";
-import { copyFile, mkdtemp, rm, stat } from "node:fs/promises";
+import { copyFile, mkdtemp, open, rm, stat } from "node:fs/promises";
 import type { IncomingHttpHeaders } from "node:http";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, extname, join } from "node:path";
@@ -89,6 +89,12 @@ export async function saveResult(
     await pipeline(body, createWriteStream(temporaryFile), { signal });
     const { size } = await stat(temporaryFile);
     if (size === 0) throw new RequestError("The server returned an empty file.", { fileSpecific: true });
+    // Stirling can answer 200 with the unchanged upload when the input is not a PDF.
+    if (extname(name).toLowerCase() === ".pdf" && !(await startsWith(temporaryFile, "%PDF-"))) {
+      throw new RequestError("The server did not return a valid PDF. Check that the source file is a PDF.", {
+        fileSpecific: true,
+      });
+    }
 
     if (!request.files[0]) return await copyWithoutOverwrite(temporaryFile, fallbackFolder, name);
     try {
@@ -99,6 +105,17 @@ export async function saveResult(
     }
   } finally {
     await rm(temporaryFolder, { recursive: true, force: true });
+  }
+}
+
+async function startsWith(path: string, prefix: string): Promise<boolean> {
+  const file = await open(path, "r");
+  try {
+    const buffer = Buffer.alloc(prefix.length);
+    const { bytesRead } = await file.read(buffer, 0, prefix.length, 0);
+    return buffer.toString("latin1", 0, bytesRead) === prefix;
+  } finally {
+    await file.close();
   }
 }
 
