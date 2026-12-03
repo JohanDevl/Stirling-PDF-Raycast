@@ -35,7 +35,7 @@ export default function Command() {
         text: values.type === "text" && !values.text.trim() ? "Enter a text" : undefined,
         image:
           values.type === "image" && filterFiles(values.image ?? [], IMAGE_TYPES).length !== 1
-            ? "Choose one PNG or JPEG"
+            ? "Choose an image"
             : undefined,
         size: /^\d+(\.\d+)?$/.test(values.size.trim()) && Number(values.size) > 0 ? undefined : "Enter a size",
         color: values.type === "text" && !/^#[0-9a-f]{6}$/i.test(values.color.trim()) ? "Example: #808080" : undefined,

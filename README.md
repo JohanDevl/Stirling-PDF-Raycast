@@ -57,6 +57,10 @@ sent to its own backend.
   long or very large files can use more.
 - **Self-hosted**: they are sent to your server. Use HTTPS unless the server is on your
   machine or a network you trust, because the API key travels with each request.
+- **Sign PDF with Stirling Cloud**: your certificate, its private key and its password are sent
+  to Stirling.
+- **Raycast AI**: the text that Read PDF Text returns is sent to the Raycast AI model, even with
+  a self-hosted server.
 
 Passwords entered in forms are not stored by the extension.
 

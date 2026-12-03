@@ -61,6 +61,14 @@ test("reading text saves nothing next to the source", async () => {
   expect(await readdir(folder)).toEqual(["report.pdf"]);
 });
 
+test("a scanned PDF is reported as such instead of as empty text", async () => {
+  await serve("text/markdown", "<image redacted: 596x842px, PNG>\n", "report.md");
+  expect(await readResultText(pdfToMarkdown(join(folder, "report.pdf")))).toEqual({
+    text: "",
+    note: expect.stringContaining("ocr-pdf"),
+  });
+});
+
 test("files sent to Stirling Cloud need a confirmation, files sent to your server do not", async () => {
   const paths = [join(folder, "report.pdf")];
   preferences.values = { backend: "selfHosted", selfHostedUrl: "http://127.0.0.1:1" };

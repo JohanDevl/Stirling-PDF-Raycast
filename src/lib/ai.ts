@@ -6,10 +6,12 @@ import { basename, extname, isAbsolute, join } from "node:path";
 import { resolveBackend, type Backend, type BackendPreferences } from "./backend";
 import { runBatch, summarize } from "./batch";
 import { assertToolAvailable, runTool } from "./client";
+import { RequestError } from "./errors";
 import { getSelectedFiles } from "./finder";
 import type { ToolRequest } from "./tools";
 
 const MAX_TEXT_LENGTH = 100_000;
+const SCANNED_NOTE = "No text found: the PDF is probably scanned. Run ocr-pdf on it, then read the OCR result.";
 
 type Confirmation = Awaited<ReturnType<Tool.Confirmation<unknown>>>;
 
@@ -93,10 +95,13 @@ export async function readResultText(request: ToolRequest) {
     await assertToolAvailable(backend, request.endpoint);
     const { path } = await runTool(backend, request, { outputFolder: folder });
     const text = await readFile(path, "utf8");
+    // Stirling writes `<image ...>` placeholders for page images, so a scanned PDF is not empty.
+    if (!text.replace(/<image[^>]*>/g, "").trim()) return { text: "", note: SCANNED_NOTE };
     return text.length > MAX_TEXT_LENGTH
       ? { text: text.slice(0, MAX_TEXT_LENGTH), truncated: true, totalLength: text.length }
       : { text };
   } catch (error) {
+    if (error instanceof RequestError && error.message.includes("empty file")) return { text: "", note: SCANNED_NOTE };
     return { error: (error as Error).message };
   } finally {
     await rm(folder, { recursive: true, force: true });
