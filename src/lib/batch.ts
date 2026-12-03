@@ -23,7 +23,12 @@ export interface BatchSummary {
 export async function runBatch(
   backend: Backend,
   requests: ToolRequest[],
-  options: { signal?: AbortSignal; onProgress?: (message: string) => void; fallbackFolder?: string } = {},
+  options: {
+    signal?: AbortSignal;
+    onProgress?: (message: string) => void;
+    fallbackFolder?: string;
+    outputFolder?: string;
+  } = {},
 ): Promise<BatchOutcome> {
   const outcome: BatchOutcome = { total: requests.length, results: [], failures: [], started: false };
   try {

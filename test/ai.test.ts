@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -53,6 +53,15 @@ test("the AI gets the saved paths", async () => {
   await serve("application/pdf", "%PDF-1.7 result", "report.pdf");
   const result = await runForAI([compress(join(folder, "report.pdf"), 5)]);
   expect(result).toEqual({ savedFiles: [join(folder, "report-compressed.pdf")] });
+});
+
+test("the AI saves into the folder chosen in the preferences", async () => {
+  await serve("application/pdf", "%PDF-1.7 result", "report.pdf");
+  const results = join(folder, "results");
+  await mkdir(results);
+  preferences.values = { ...preferences.values, outputLocation: "folder", outputFolder: results };
+  const result = await runForAI([compress(join(folder, "report.pdf"), 5)]);
+  expect(result).toEqual({ savedFiles: [join(results, "report-compressed.pdf")] });
 });
 
 test("reading text saves nothing next to the source", async () => {

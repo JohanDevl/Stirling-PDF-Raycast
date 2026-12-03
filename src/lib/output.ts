@@ -1,10 +1,11 @@
-import { constants, createWriteStream } from "node:fs";
+import { constants, createWriteStream, statSync } from "node:fs";
 import { copyFile, mkdtemp, open, rm, stat } from "node:fs/promises";
 import type { IncomingHttpHeaders } from "node:http";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, extname, join } from "node:path";
 import type { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { ConfigError } from "./backend";
 import { RequestError } from "./errors";
 import type { ToolRequest } from "./tools";
 
@@ -132,4 +133,25 @@ async function copyWithoutOverwrite(source: string, folder: string, name: string
       if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
     }
   }
+}
+
+export interface OutputPreferences {
+  outputLocation?: string;
+  outputFolder?: string;
+}
+
+/** The folder chosen for results, or undefined to save next to the source. */
+export function resolveOutputFolder(preferences: OutputPreferences): string | undefined {
+  if (preferences.outputLocation !== "folder") return undefined;
+  const folder = preferences.outputFolder?.trim();
+  if (!folder) throw new ConfigError("Choose the folder for results in the extension preferences.");
+  let isFolder = false;
+  try {
+    isFolder = statSync(folder).isDirectory();
+  } catch {
+    isFolder = false;
+  }
+  if (!isFolder)
+    throw new ConfigError("The folder for results no longer exists. Choose another one in the extension preferences.");
+  return folder;
 }

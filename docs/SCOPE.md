@@ -54,8 +54,9 @@ Read from the public spec (`https://api.stirling.com/v1/api-docs`, version 3.5.0
 
 - Requests stay synchronous, with a 20 minute limit (decided on 2026-12-01).
   Asynchronous jobs are not part of the base.
-- Results go next to the source, or to Downloads when they cannot be saved there or
-  there is no source file.
+- Results go next to the source, or to a folder chosen in the preferences (decided on
+  2026-12-03). Downloads is the fallback when they cannot be saved there or there is no
+  source file.
 - The Stirling desktop app is not a supported backend: no documented local API.
 - Distribution: Raycast Store (decided on 2026-12-03).
 

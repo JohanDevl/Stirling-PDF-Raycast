@@ -1,6 +1,7 @@
 import { getPreferenceValues, open, openExtensionPreferences, showInFinder, showToast, Toast } from "@raycast/api";
 import { ConfigError, resolveBackend, type BackendPreferences } from "./backend";
 import { runBatch, summarize } from "./batch";
+import { resolveOutputFolder, type OutputPreferences } from "./output";
 import type { ToolRequest } from "./tools";
 
 /** Runs the requests with a progress toast, then shows what was saved and what failed. */
@@ -17,8 +18,10 @@ export async function runRequests(title: string, requests: ToolRequest[]): Promi
   });
 
   try {
-    const backend = resolveBackend(getPreferenceValues<BackendPreferences>());
+    const preferences = getPreferenceValues<BackendPreferences & OutputPreferences>();
+    const backend = resolveBackend(preferences);
     const outcome = await runBatch(backend, requests, {
+      outputFolder: resolveOutputFolder(preferences),
       signal: cancellation.signal,
       onProgress: (message) => {
         toast.message = message;

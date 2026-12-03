@@ -5,6 +5,7 @@ import { homedir, tmpdir } from "node:os";
 import { basename, extname, isAbsolute, join } from "node:path";
 import { resolveBackend, type Backend, type BackendPreferences } from "./backend";
 import { runBatch, summarize } from "./batch";
+import { resolveOutputFolder, type OutputPreferences } from "./output";
 import { assertToolAvailable, runTool } from "./client";
 import { RequestError } from "./errors";
 import { getSelectedFiles } from "./finder";
@@ -69,12 +70,15 @@ export async function cloudConfirmation(
 /** Runs the requests and describes the outcome for the AI. */
 export async function runForAI(requests: ToolRequest[]) {
   let backend: Backend;
+  let outputFolder: string | undefined;
   try {
-    backend = resolveBackend(getPreferenceValues<BackendPreferences>());
+    const preferences = getPreferenceValues<BackendPreferences & OutputPreferences>();
+    backend = resolveBackend(preferences);
+    outputFolder = resolveOutputFolder(preferences);
   } catch (error) {
     return { error: (error as Error).message };
   }
-  const outcome = await runBatch(backend, requests);
+  const outcome = await runBatch(backend, requests, { outputFolder });
   const summary = summarize(outcome);
   return {
     savedFiles: outcome.results.map((result) => result.path),

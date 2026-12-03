@@ -3,8 +3,10 @@
 Work on PDF files with [Stirling PDF](https://stirling.com) from the Finder selection,
 on Stirling Cloud or on your own server.
 
-> Status: v1. All commands were tested in Raycast against a self-hosted Stirling PDF 3.5.0
-> server. Stirling Cloud has not been tested yet.
+> Status: v1, tested in Raycast with Stirling PDF 3.5.0, on a self-hosted server and on
+> Stirling Cloud.
+
+This extension is not affiliated with or endorsed by Stirling PDF Inc.
 
 ## Commands
 
@@ -23,8 +25,9 @@ on Stirling Cloud or on your own server.
 | Watermark PDF        | Adds a text or image watermark                                             |
 | Sign PDF             | Signs digitally with your certificate or the server's                      |
 
-Results are saved next to the original file, which is never overwritten. Split files and
-multiple images come as a ZIP file.
+Results are saved next to the original file, or in a folder you choose in the extension
+preferences. The original is never overwritten. Split files and multiple images come as a
+ZIP file.
 
 ## Raycast AI
 

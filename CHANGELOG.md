@@ -6,3 +6,4 @@
 - Stirling Cloud and self-hosted servers, with separate API keys
 - Watermark and digital signature commands
 - Raycast AI tools, including reading the text of a PDF
+- Results saved next to the original or in a chosen folder
