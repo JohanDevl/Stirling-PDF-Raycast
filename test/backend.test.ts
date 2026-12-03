@@ -1,8 +1,12 @@
 import { expect, test } from "vitest";
-import { ConfigError, resolveBackend } from "../src/lib/backend";
+import { ConfigError, resolveBackend } from "../extension/src/lib/backend";
 
 test("each backend uses only its own key", () => {
-  const keys = { cloudApiKey: " cloud-key ", selfHostedUrl: "http://nas:8080", selfHostedApiKey: "home-key" };
+  const keys = {
+    cloudApiKey: " cloud-key ",
+    selfHostedUrl: "http://nas:8080",
+    selfHostedApiKey: "home-key",
+  };
   expect(resolveBackend({ backend: "cloud", ...keys })).toEqual({
     kind: "cloud",
     baseUrl: "https://api.stirling.com",
@@ -16,7 +20,11 @@ test("each backend uses only its own key", () => {
 });
 
 test("a self-hosted server works without a key and never borrows the cloud key", () => {
-  const backend = resolveBackend({ backend: "selfHosted", selfHostedUrl: "http://nas:8080", cloudApiKey: "cloud-key" });
+  const backend = resolveBackend({
+    backend: "selfHosted",
+    selfHostedUrl: "http://nas:8080",
+    cloudApiKey: "cloud-key",
+  });
   expect(backend.apiKey).toBeUndefined();
 });
 
@@ -26,7 +34,9 @@ test.each([
   ["https://example.com/api/v1/", "https://example.com"],
   ["https://example.com/pdf/api?x=1#y", "https://example.com/pdf"],
 ])("normalizes %s", (selfHostedUrl, expected) => {
-  expect(resolveBackend({ backend: "selfHosted", selfHostedUrl }).baseUrl).toBe(expected);
+  expect(resolveBackend({ backend: "selfHosted", selfHostedUrl }).baseUrl).toBe(
+    expected,
+  );
 });
 
 test.each([

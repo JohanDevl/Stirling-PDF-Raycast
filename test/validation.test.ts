@@ -6,15 +6,21 @@ import {
   isSplitPoints,
   protectionProblems,
   sortSplitPoints,
-} from "../src/lib/validation";
+} from "../extension/src/lib/validation";
 
-test.each(["1", "1,3,5-9", " 2, 5 ", "3-", "all", "2n+1", "n"])("accepts pages %s", (value) => {
-  expect(isPageList(value)).toBe(true);
-});
+test.each(["1", "1,3,5-9", " 2, 5 ", "3-", "all", "2n+1", "n"])(
+  "accepts pages %s",
+  (value) => {
+    expect(isPageList(value)).toBe(true);
+  },
+);
 
-test.each(["", " ", ",", "1,,2", "a", "1;2", "-3", "1-2-3"])("rejects pages %j", (value) => {
-  expect(isPageList(value)).toBe(false);
-});
+test.each(["", " ", ",", "1,,2", "a", "1;2", "-3", "1-2-3"])(
+  "rejects pages %j",
+  (value) => {
+    expect(isPageList(value)).toBe(false);
+  },
+);
 
 test.each([
   ["10MB", true],
@@ -44,7 +50,11 @@ test("split points are plain pages, sent in ascending order", () => {
 
 test.each([
   ["nothing entered", {}, { password: "Enter a password" }],
-  ["a typo in the confirmation", { password: "a", confirmation: "b" }, { confirmation: "Does not match" }],
+  [
+    "a typo in the confirmation",
+    { password: "a", confirmation: "b" },
+    { confirmation: "Does not match" },
+  ],
   [
     "restrictions nobody can lift",
     { password: "a", confirmation: "a", preventPrinting: true },
@@ -59,6 +69,12 @@ test.each([
   ["restrictions only", { ownerPassword: "o", preventModify: true }, {}],
 ])("protection with %s", (_label, entered, expected) => {
   const empty = { password: "", confirmation: "", ownerPassword: "" };
-  const open = { preventPrinting: false, preventModify: false, preventExtractContent: false };
-  expect(protectionProblems({ ...empty, ...open, ...entered })).toEqual(expected);
+  const open = {
+    preventPrinting: false,
+    preventModify: false,
+    preventExtractContent: false,
+  };
+  expect(protectionProblems({ ...empty, ...open, ...entered })).toEqual(
+    expected,
+  );
 });

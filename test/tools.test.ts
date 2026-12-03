@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import * as tools from "../src/lib/tools";
+import * as tools from "../extension/src/lib/tools";
 import spec from "./fixtures/spec-3.5.0.json";
 
 interface Endpoint {
@@ -17,9 +17,17 @@ const requests: tools.ToolRequest[] = [
   tools.splitBy(file, "size", "10MB"),
   tools.splitBy(file, "pages", "5"),
   tools.splitBy(file, "files", "3"),
-  tools.ocr(file, { languages: ["fra", "eng"], ocrType: "skip-text", deskew: false, rotatePages: false }),
+  tools.ocr(file, {
+    languages: ["fra", "eng"],
+    ocrType: "skip-text",
+    deskew: false,
+    rotatePages: false,
+  }),
   tools.officeToPdf("/tmp/source.docx"),
-  tools.imagesToPdf(["/tmp/a.png"], { fitOption: "maintainAspectRatio", autoRotate: false }),
+  tools.imagesToPdf(["/tmp/a.png"], {
+    fitOption: "maintainAspectRatio",
+    autoRotate: false,
+  }),
   tools.urlToPdf("https://example.com"),
   tools.pdfToWord(file, "docx"),
   tools.pdfToText(file, "txt"),
@@ -68,8 +76,18 @@ const requests: tools.ToolRequest[] = [
     color: "#a0a0a0",
     flatten: false,
   }),
-  tools.watermarkImage(file, { image: "/tmp/logo.png", height: 80, rotation: 0, opacity: 0.3, flatten: true }),
-  tools.sign(file, { type: "SERVER" }, { visible: false, page: 1, reason: "", location: "" }),
+  tools.watermarkImage(file, {
+    image: "/tmp/logo.png",
+    height: 80,
+    rotation: 0,
+    opacity: 0.3,
+    flatten: true,
+  }),
+  tools.sign(
+    file,
+    { type: "SERVER" },
+    { visible: false, page: 1, reason: "", location: "" },
+  ),
   tools.sign(
     file,
     { type: "PKCS12", keystore: "/tmp/me.p12", password: "secret" },
@@ -77,13 +95,20 @@ const requests: tools.ToolRequest[] = [
   ),
   tools.sign(
     file,
-    { type: "PEM", certificate: "/tmp/cert.pem", privateKey: "/tmp/key.pem", password: "" },
+    {
+      type: "PEM",
+      certificate: "/tmp/cert.pem",
+      privateKey: "/tmp/key.pem",
+      password: "",
+    },
     { visible: false, page: 1, reason: " ", location: "" },
   ),
 ];
 
 test("every endpoint of the scope is called", () => {
-  expect(new Set(requests.map((request) => request.path))).toEqual(new Set(Object.keys(endpoints)));
+  expect(new Set(requests.map((request) => request.path))).toEqual(
+    new Set(Object.keys(endpoints)),
+  );
 });
 
 test.each(requests.map((request) => [request.path, request] as const))(
@@ -102,7 +127,8 @@ test.each(requests.map((request) => [request.path, request] as const))(
       const allowed = endpoint.fields[name].enum;
       if (allowed) expect(allowed).toContain(value);
     }
-    if (request.files.length > 1) expect(endpoint.fields.fileInput.type).toBe("array");
+    if (request.files.length > 1)
+      expect(endpoint.fields.fileInput.type).toBe("array");
   },
 );
 
@@ -118,7 +144,10 @@ test("empty passwords are left out instead of being set", () => {
 });
 
 test("unlocking sends the choice to remove restrictions", () => {
-  expect(tools.removePassword(file, "open", true).fields).toEqual({ password: "open", removeAll: true });
+  expect(tools.removePassword(file, "open", true).fields).toEqual({
+    password: "open",
+    removeAll: true,
+  });
 });
 
 test("text and RTF are checked as separate tools, as the server disables them separately", () => {
@@ -129,9 +158,22 @@ test("text and RTF are checked as separate tools, as the server disables them se
 test("a signature sends only the fields that are set", () => {
   const request = tools.sign(
     file,
-    { type: "PEM", certificate: "/tmp/cert.pem", privateKey: "/tmp/key.pem", password: "" },
+    {
+      type: "PEM",
+      certificate: "/tmp/cert.pem",
+      privateKey: "/tmp/key.pem",
+      password: "",
+    },
     { visible: false, page: 3, reason: " ", location: "Paris" },
   );
-  expect(request.fields).toEqual({ certType: "PEM", showSignature: false, showLogo: false, location: "Paris" });
-  expect(request.attachments).toEqual({ certFile: "/tmp/cert.pem", privateKeyFile: "/tmp/key.pem" });
+  expect(request.fields).toEqual({
+    certType: "PEM",
+    showSignature: false,
+    showLogo: false,
+    location: "Paris",
+  });
+  expect(request.attachments).toEqual({
+    certFile: "/tmp/cert.pem",
+    privateKeyFile: "/tmp/key.pem",
+  });
 });
