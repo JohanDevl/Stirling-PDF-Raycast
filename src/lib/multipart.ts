@@ -36,10 +36,14 @@ export async function encodeMultipart(request: ToolRequest): Promise<Multipart> 
       parts.push({ head: Buffer.from(head), size: 0 });
     }
   }
-  for (const file of request.files) {
+  const files: Array<[string, string]> = [
+    ...request.files.map((file): [string, string] => ["fileInput", file]),
+    ...Object.entries(request.attachments ?? {}),
+  ];
+  for (const [name, file] of files) {
     const { size } = await stat(file);
     const head =
-      `--${boundary}${CRLF}Content-Disposition: form-data; name="fileInput"; filename="${escapeFileName(file)}"${CRLF}` +
+      `--${boundary}${CRLF}Content-Disposition: form-data; name="${name}"; filename="${escapeFileName(file)}"${CRLF}` +
       `Content-Type: ${CONTENT_TYPES[extname(file).toLowerCase()] ?? "application/octet-stream"}${CRLF}${CRLF}`;
     parts.push({ head: Buffer.from(head), file, size });
   }

@@ -27,7 +27,8 @@ All paths are relative to `/api/v1`.
 | Redact PDF | `security/auto-redact` |
 | Sanitize PDF | `security/sanitize-pdf` |
 
-Later: watermark, signature, pipelines, Raycast AI tools.
+Added after v1: watermark, digital signature and Raycast AI tools (`src/tools`).
+Later: pipelines.
 
 ## API notes
 

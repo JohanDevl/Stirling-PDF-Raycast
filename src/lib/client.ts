@@ -24,6 +24,8 @@ interface CallOptions {
   signal?: AbortSignal;
   timeoutMs?: number;
   fallbackFolder?: string;
+  /** Saves the result there instead of next to the source */
+  outputFolder?: string;
 }
 
 /** Runs one tool and saves its result. */
@@ -43,6 +45,7 @@ export async function runTool(backend: Backend, request: ToolRequest, options: C
       request,
       signal,
       options.fallbackFolder,
+      options.outputFolder,
     );
     const matches = Number.parseInt(String(response.headers[REDACTION_MATCHES_HEADER] ?? ""), 10);
     return { path, redactionMatches: Number.isNaN(matches) ? undefined : matches };

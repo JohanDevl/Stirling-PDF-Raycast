@@ -8,7 +8,7 @@ import type { Backend } from "../src/lib/backend";
 import { runBatch, summarize } from "../src/lib/batch";
 import { assertToolAvailable, runTool } from "../src/lib/client";
 import type { RequestError } from "../src/lib/errors";
-import { compress, merge, ocr, pdfToWord, redact, removePassword, urlToPdf } from "../src/lib/tools";
+import { compress, merge, ocr, pdfToWord, redact, removePassword, urlToPdf, watermarkImage } from "../src/lib/tools";
 
 type Handler = (request: IncomingMessage, response: ServerResponse, body: Buffer) => void;
 
@@ -213,6 +213,24 @@ test("explains a refusal sent before the upload ends", async () => {
   );
 
   expect(error.message).toContain("too large");
+});
+
+test("sends attachments under their own field names", async () => {
+  let form: FormData | undefined;
+  const backend = await serve(async (request, response, body) => {
+    const init = { headers: { "Content-Type": request.headers["content-type"] ?? "" } };
+    form = await new Response(body as BodyInit, init).formData();
+    sendFile(response, "report.pdf");
+  });
+  const image = join(folder, "logo.png");
+  await writeFile(image, "png");
+
+  await runTool(backend, watermarkImage(source, { image, height: 80, rotation: 0, opacity: 0.5, flatten: false }));
+
+  const attached = form?.get("watermarkImage") as File;
+  expect(await attached.text()).toBe("png");
+  expect(attached.type).toBe("image/png");
+  expect(await (form?.get("fileInput") as File).text()).toBe("original");
 });
 
 test("declares PDF files as application/pdf, which conversions require", async () => {

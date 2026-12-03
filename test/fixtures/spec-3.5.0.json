@@ -461,6 +461,158 @@
           "type": "boolean"
         }
       }
+    },
+    "security/add-watermark": {
+      "required": [],
+      "fields": {
+        "fileInput": {
+          "type": "string"
+        },
+        "fileId": {
+          "type": "string"
+        },
+        "watermarkType": {
+          "type": "string",
+          "enum": ["text", "image"]
+        },
+        "watermarkText": {
+          "type": "string"
+        },
+        "watermarkImage": {
+          "type": "string"
+        },
+        "alphabet": {
+          "type": "string",
+          "enum": ["roman", "arabic", "japanese", "korean", "chinese", "thai"]
+        },
+        "fontSize": {
+          "type": "number"
+        },
+        "rotation": {
+          "type": "number"
+        },
+        "opacity": {
+          "type": "number"
+        },
+        "customColor": {
+          "type": "string"
+        },
+        "convertPDFToImage": {
+          "type": "boolean"
+        },
+        "widthSpacer": {
+          "type": "integer"
+        },
+        "heightSpacer": {
+          "type": "integer"
+        }
+      }
+    },
+    "security/cert-sign": {
+      "required": ["certType", "showLogo", "showSignature"],
+      "fields": {
+        "fileInput": {
+          "type": "string"
+        },
+        "fileId": {
+          "type": "string"
+        },
+        "certType": {
+          "type": "string",
+          "enum": ["SERVER", "PEM", "PKCS12", "PFX", "JKS", "WINDOWS_STORE", "MACOS_KEYCHAIN", "PKCS11"]
+        },
+        "privateKeyFile": {
+          "type": "string"
+        },
+        "certFile": {
+          "type": "string"
+        },
+        "p12File": {
+          "type": "string"
+        },
+        "jksFile": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "alias": {
+          "type": "string"
+        },
+        "requireToken": {
+          "type": "boolean"
+        },
+        "expectedCertificateSha256": {
+          "type": "string"
+        },
+        "pkcs11LibraryPath": {
+          "type": "string"
+        },
+        "pkcs11Slot": {
+          "type": "integer"
+        },
+        "showSignature": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "pageNumber": {
+          "type": "integer"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "fieldName": {
+          "type": "string"
+        },
+        "showLogo": {
+          "type": "boolean"
+        },
+        "stampGraphic": {
+          "type": "string",
+          "enum": ["NAME", "IMAGE", "NONE"]
+        },
+        "signatureImage": {
+          "type": "string"
+        },
+        "showWatermark": {
+          "type": "boolean"
+        },
+        "showCertificateDetails": {
+          "type": "boolean"
+        },
+        "timeZone": {
+          "type": "string"
+        },
+        "signedByLabel": {
+          "type": "string"
+        },
+        "dateLabel": {
+          "type": "string"
+        },
+        "reasonLabel": {
+          "type": "string"
+        },
+        "locationLabel": {
+          "type": "string"
+        }
+      }
     }
   }
 }

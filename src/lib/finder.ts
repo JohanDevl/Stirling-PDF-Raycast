@@ -3,6 +3,21 @@ import { statSync } from "node:fs";
 import { basename, extname } from "node:path";
 
 export const PDF_EXTENSIONS = [".pdf"];
+export const OFFICE_EXTENSIONS = [
+  ".doc",
+  ".docx",
+  ".odt",
+  ".rtf",
+  ".xls",
+  ".xlsx",
+  ".ods",
+  ".csv",
+  ".ppt",
+  ".pptx",
+  ".odp",
+  ".txt",
+];
+
 export const IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff", ".webp"];
 
 /** Files selected in Finder with one of the extensions; empty when Finder has no usable selection. */

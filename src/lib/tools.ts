@@ -8,6 +8,8 @@ export interface ToolRequest {
   endpoint: string;
   files: string[];
   fields: Record<string, FieldValue>;
+  /** Other files, by form field name, such as a watermark image or a certificate */
+  attachments?: Record<string, string>;
   /** Added to the result name when it would equal the source name */
   suffix: string;
 }
@@ -221,3 +223,76 @@ export const sanitize = (
   fields: options,
   suffix: "sanitized",
 });
+
+export const watermarkText = (
+  file: string,
+  options: { text: string; fontSize: number; rotation: number; opacity: number; color: string; flatten: boolean },
+): ToolRequest => ({
+  path: "security/add-watermark",
+  endpoint: "add-watermark",
+  files: [file],
+  fields: {
+    watermarkType: "text",
+    watermarkText: options.text,
+    alphabet: "roman",
+    fontSize: options.fontSize,
+    rotation: options.rotation,
+    opacity: options.opacity,
+    customColor: options.color,
+    convertPDFToImage: options.flatten,
+  },
+  suffix: "watermarked",
+});
+
+/** `height` is the height of the image on the page, in points. */
+export const watermarkImage = (
+  file: string,
+  options: { image: string; height: number; rotation: number; opacity: number; flatten: boolean },
+): ToolRequest => ({
+  path: "security/add-watermark",
+  endpoint: "add-watermark",
+  files: [file],
+  fields: {
+    watermarkType: "image",
+    fontSize: options.height,
+    rotation: options.rotation,
+    opacity: options.opacity,
+    convertPDFToImage: options.flatten,
+  },
+  attachments: { watermarkImage: options.image },
+  suffix: "watermarked",
+});
+
+export type Certificate =
+  | { type: "SERVER" }
+  | { type: "PKCS12"; keystore: string; password: string }
+  | { type: "PEM"; certificate: string; privateKey: string; password: string };
+
+export interface SignatureOptions {
+  /** Visible signature box on `page`; the signature is always embedded */
+  visible: boolean;
+  page: number;
+  reason: string;
+  location: string;
+}
+
+export const sign = (file: string, certificate: Certificate, options: SignatureOptions): ToolRequest => {
+  const optional = (value: string) => value.trim() || undefined;
+  const fields: Record<string, FieldValue> = {
+    certType: certificate.type,
+    showSignature: options.visible,
+    showLogo: false,
+  };
+  if (options.visible) fields.pageNumber = options.page;
+  for (const [name, value] of Object.entries({ reason: options.reason, location: options.location })) {
+    if (optional(value)) fields[name] = value.trim();
+  }
+  if (certificate.type !== "SERVER" && certificate.password) fields.password = certificate.password;
+  const attachments: Record<string, string> | undefined =
+    certificate.type === "PKCS12"
+      ? { p12File: certificate.keystore }
+      : certificate.type === "PEM"
+        ? { certFile: certificate.certificate, privateKeyFile: certificate.privateKey }
+        : undefined;
+  return { path: "security/cert-sign", endpoint: "cert-sign", files: [file], fields, attachments, suffix: "signed" };
+};

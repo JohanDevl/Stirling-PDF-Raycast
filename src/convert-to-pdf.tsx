@@ -1,24 +1,9 @@
 import { Form } from "@raycast/api";
 import { ToolForm, type ToolValues } from "./components/ToolForm";
-import { filterFiles, IMAGE_EXTENSIONS, sortByName } from "./lib/finder";
+import { filterFiles, IMAGE_EXTENSIONS, OFFICE_EXTENSIONS, sortByName } from "./lib/finder";
 import { imagesToPdf, officeToPdf, urlToPdf } from "./lib/tools";
 
 type Source = "office" | "images" | "url";
-
-const OFFICE_EXTENSIONS = [
-  ".doc",
-  ".docx",
-  ".odt",
-  ".rtf",
-  ".xls",
-  ".xlsx",
-  ".ods",
-  ".csv",
-  ".ppt",
-  ".pptx",
-  ".odp",
-  ".txt",
-];
 
 const EXTENSIONS: Record<Source, string[] | null> = { office: OFFICE_EXTENSIONS, images: IMAGE_EXTENSIONS, url: null };
 

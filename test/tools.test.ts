@@ -60,6 +60,26 @@ const requests: tools.ToolRequest[] = [
     removeLinks: false,
     removeFonts: false,
   }),
+  tools.watermarkText(file, {
+    text: "DRAFT",
+    fontSize: 30,
+    rotation: 45,
+    opacity: 0.5,
+    color: "#a0a0a0",
+    flatten: false,
+  }),
+  tools.watermarkImage(file, { image: "/tmp/logo.png", height: 80, rotation: 0, opacity: 0.3, flatten: true }),
+  tools.sign(file, { type: "SERVER" }, { visible: false, page: 1, reason: "", location: "" }),
+  tools.sign(
+    file,
+    { type: "PKCS12", keystore: "/tmp/me.p12", password: "secret" },
+    { visible: true, page: 2, reason: "Approved", location: "Paris" },
+  ),
+  tools.sign(
+    file,
+    { type: "PEM", certificate: "/tmp/cert.pem", privateKey: "/tmp/key.pem", password: "" },
+    { visible: false, page: 1, reason: " ", location: "" },
+  ),
 ];
 
 test("every endpoint of the scope is called", () => {
@@ -70,7 +90,11 @@ test.each(requests.map((request) => [request.path, request] as const))(
   "%s matches the public spec",
   (path, request) => {
     const endpoint = endpoints[path];
-    const sent = [...Object.keys(request.fields), ...(request.files.length > 0 ? ["fileInput"] : [])];
+    const sent = [
+      ...Object.keys(request.fields),
+      ...(request.files.length > 0 ? ["fileInput"] : []),
+      ...Object.keys(request.attachments ?? {}),
+    ];
 
     expect(Object.keys(endpoint.fields)).toEqual(expect.arrayContaining(sent));
     expect(sent).toEqual(expect.arrayContaining(endpoint.required));
@@ -100,4 +124,14 @@ test("unlocking sends the choice to remove restrictions", () => {
 test("text and RTF are checked as separate tools, as the server disables them separately", () => {
   expect(tools.pdfToText(file, "txt").endpoint).toBe("pdf-to-text");
   expect(tools.pdfToText(file, "rtf").endpoint).toBe("pdf-to-rtf");
+});
+
+test("a signature sends only the fields that are set", () => {
+  const request = tools.sign(
+    file,
+    { type: "PEM", certificate: "/tmp/cert.pem", privateKey: "/tmp/key.pem", password: "" },
+    { visible: false, page: 3, reason: " ", location: "Paris" },
+  );
+  expect(request.fields).toEqual({ certType: "PEM", showSignature: false, showLogo: false, location: "Paris" });
+  expect(request.attachments).toEqual({ certFile: "/tmp/cert.pem", privateKeyFile: "/tmp/key.pem" });
 });

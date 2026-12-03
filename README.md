@@ -20,9 +20,21 @@ on Stirling Cloud or on your own server.
 | Protect / Unlock PDF | Adds or removes a password                                                 |
 | Redact PDF           | Redacts words or regular expressions                                       |
 | Sanitize PDF         | Removes JavaScript, embedded files, metadata, links or fonts               |
+| Watermark PDF        | Adds a text or image watermark                                             |
+| Sign PDF             | Signs digitally with your certificate or the server's                      |
 
 Results are saved next to the original file, which is never overwritten. Split files and
 multiple images come as a ZIP file.
+
+## Raycast AI
+
+Mention `@stirling-pdf` in Raycast AI to compress, merge, split, OCR, convert, organize or
+watermark PDF files in plain words, or to summarize a PDF and answer questions about it.
+Without a path, the AI uses the files selected in Finder. With Stirling Cloud, the AI asks
+for your confirmation before sending files.
+
+Redacting, passwords, sanitizing and signing stay in their commands, where you see every
+setting.
 
 ## Setup
 

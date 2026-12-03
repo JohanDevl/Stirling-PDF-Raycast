@@ -75,13 +75,14 @@ function stem(name: string): string {
   return basename(name, extname(name));
 }
 
-/** Saves the body next to the source file, or in Downloads when that is not possible. Never overwrites a file. */
+/** Saves the body in `outputFolder`, else next to the source file, else in Downloads. Never overwrites a file. */
 export async function saveResult(
   body: Readable,
   name: string,
   request: ToolRequest,
   signal?: AbortSignal,
   fallbackFolder = join(homedir(), "Downloads"),
+  outputFolder?: string,
 ): Promise<string> {
   const temporaryFolder = await mkdtemp(join(tmpdir(), "stirling-pdf-"));
   try {
@@ -96,6 +97,7 @@ export async function saveResult(
       });
     }
 
+    if (outputFolder) return await copyWithoutOverwrite(temporaryFile, outputFolder, name);
     if (!request.files[0]) return await copyWithoutOverwrite(temporaryFile, fallbackFolder, name);
     try {
       return await copyWithoutOverwrite(temporaryFile, dirname(request.files[0]), name);
