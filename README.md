@@ -3,22 +3,23 @@
 Work on PDF files with [Stirling PDF](https://stirling.com) from the Finder selection,
 on Stirling Cloud or on your own server.
 
-> Status: v1 in development. The extension has not been run against a live server yet.
+> Status: v1. All commands were tested in Raycast against a self-hosted Stirling PDF 3.5.0
+> server. Stirling Cloud has not been tested yet.
 
 ## Commands
 
-| Command | What it does |
-|---|---|
-| Compress PDF | Compresses the PDF files selected in Finder, without a window |
-| Merge PDFs | Orders several PDF files and merges them |
-| Split PDF | Splits after given pages, by size, by pages per file or by number of files |
-| OCR PDF | Makes scanned PDF files searchable |
-| Convert to PDF | Converts documents, images or a web page |
-| Convert from PDF | Converts to Word, OpenDocument, RTF, text, Markdown, images or PDF/A |
-| Organize Pages | Rotates, removes, extracts or reorders pages |
-| Protect / Unlock PDF | Adds or removes a password |
-| Redact PDF | Redacts words or regular expressions |
-| Sanitize PDF | Removes JavaScript, embedded files, metadata, links or fonts |
+| Command              | What it does                                                               |
+| -------------------- | -------------------------------------------------------------------------- |
+| Compress PDF         | Compresses the PDF files selected in Finder, without a window              |
+| Merge PDFs           | Orders several PDF files and merges them                                   |
+| Split PDF            | Splits after given pages, by size, by pages per file or by number of files |
+| OCR PDF              | Makes scanned PDF files searchable                                         |
+| Convert to PDF       | Converts documents, images or a web page                                   |
+| Convert from PDF     | Converts to Word, OpenDocument, RTF, text, Markdown, images or PDF/A       |
+| Organize Pages       | Rotates, removes, extracts or reorders pages                               |
+| Protect / Unlock PDF | Adds or removes a password                                                 |
+| Redact PDF           | Redacts words or regular expressions                                       |
+| Sanitize PDF         | Removes JavaScript, embedded files, metadata, links or fonts               |
 
 Results are saved next to the original file, which is never overwritten. Split files and
 multiple images come as a ZIP file.
@@ -28,11 +29,11 @@ multiple images come as a ZIP file.
 Choose a backend in the extension preferences. Both can be configured, and you can
 switch at any time.
 
-| Backend | Server URL | API key |
-|---|---|---|
-| Stirling Cloud | Fixed (`https://api.stirling.com`) | Required |
-| Self-hosted, login enabled (Stirling default) | Yours | Required |
-| Self-hosted, login disabled | Yours | Not needed |
+| Backend                                       | Server URL                         | API key    |
+| --------------------------------------------- | ---------------------------------- | ---------- |
+| Stirling Cloud                                | Fixed (`https://api.stirling.com`) | Required   |
+| Self-hosted, login enabled (Stirling default) | Yours                              | Required   |
+| Self-hosted, login disabled                   | Yours                              | Not needed |
 
 Keys are created in Stirling under Settings > Preferences > API Keys. Each key is only
 sent to its own backend.
