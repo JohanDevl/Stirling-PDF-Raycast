@@ -43,7 +43,7 @@ export default function Command() {
         files.length > 0 && filterFiles(files, IMAGE_EXTENSIONS).length === files.length ? { source: "images" } : {}
       }
       validate={({ source, url }) => ({
-        url: source === "url" && !isWebUrl(url) ? "Enter a URL starting with http(s)://" : undefined,
+        url: source === "url" && !isWebUrl(url) ? "Enter a web address" : undefined,
       })}
       buildRequests={({ source, files, url, fitOption, autoRotate }) => {
         if (source === "url") return [urlToPdf(url.trim())];

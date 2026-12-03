@@ -17,12 +17,12 @@ const FIELDS: Record<
   after: {
     title: "Split After Pages",
     placeholder: "2,5",
-    problem: "Enter page numbers such as 2,5",
+    problem: "Example: 2,5",
     isValid: isSplitPoints,
   },
-  size: { title: "Maximum Size", placeholder: "10MB", problem: "Enter a size such as 10MB", isValid: isSize },
-  pages: { title: "Pages per File", placeholder: "5", problem: "Enter a whole number", isValid: isPositiveInteger },
-  files: { title: "Number of Files", placeholder: "3", problem: "Enter a whole number", isValid: isPositiveInteger },
+  size: { title: "Maximum Size", placeholder: "10MB", problem: "Example: 10MB", isValid: isSize },
+  pages: { title: "Pages per File", placeholder: "5", problem: "Whole number", isValid: isPositiveInteger },
+  files: { title: "Number of Files", placeholder: "3", problem: "Whole number", isValid: isPositiveInteger },
 };
 
 export default function Command() {

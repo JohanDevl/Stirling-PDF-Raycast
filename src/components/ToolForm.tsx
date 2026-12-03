@@ -101,7 +101,9 @@ export function ToolForm<Values extends ToolValues>(props: ToolFormProps<Values>
 
 function fileProblem(files: string[] = [], extensions: string[] | null): string | undefined {
   if (!extensions) return undefined;
-  if (files.length === 0) return `Choose at least one file (${extensions.join(", ")})`;
-  if (filterFiles(files, extensions).length < files.length) return `Only ${extensions.join(", ")} files`;
+  // Raycast shows about 22 characters of an error beside the field.
+  const kind = extensions.length === 1 ? `${extensions[0].slice(1).toUpperCase()} file` : "file";
+  if (files.length === 0) return `Choose a ${kind}`;
+  if (filterFiles(files, extensions).length < files.length) return "Unsupported file type";
   return undefined;
 }

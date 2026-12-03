@@ -28,7 +28,7 @@ export default function Command() {
       progressTitle="Organizing pages"
       initialValues={{ operation: "rotate", angle: "90", pages: "", preset: "REVERSE_ORDER" }}
       validate={({ operation, pages }) => ({
-        pages: needsPages(operation) && !isPageList(pages) ? "Enter pages such as 1,3,5-9" : undefined,
+        pages: needsPages(operation) && !isPageList(pages) ? "Example: 1,3,5-9" : undefined,
       })}
       buildRequests={(values) => values.files.map((file) => buildRequest(file, values))}
     >

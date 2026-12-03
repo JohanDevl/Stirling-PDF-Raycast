@@ -31,7 +31,7 @@ export default function Command() {
         pdfaFormat: "pdfa-2b",
       }}
       validate={({ format, pageNumbers }) => ({
-        pageNumbers: hasPages(format) && !isPageList(pageNumbers) ? "Enter pages such as 1,3,5-9 or all" : undefined,
+        pageNumbers: hasPages(format) && !isPageList(pageNumbers) ? "Example: 1,3,5-9" : undefined,
       })}
       buildRequests={(values) => values.files.map((file) => buildRequest(file, values))}
     >

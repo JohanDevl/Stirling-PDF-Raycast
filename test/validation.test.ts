@@ -44,16 +44,16 @@ test("split points are plain pages, sent in ascending order", () => {
 
 test.each([
   ["nothing entered", {}, { password: "Enter a password" }],
-  ["a typo in the confirmation", { password: "a", confirmation: "b" }, { confirmation: "The passwords do not match" }],
+  ["a typo in the confirmation", { password: "a", confirmation: "b" }, { confirmation: "Does not match" }],
   [
     "restrictions nobody can lift",
     { password: "a", confirmation: "a", preventPrinting: true },
-    { ownerPassword: "Restrictions need a permissions password" },
+    { ownerPassword: "Needed for restrictions" },
   ],
   [
     "one password for both roles",
     { password: "a", confirmation: "a", ownerPassword: "a" },
-    { ownerPassword: "Must differ from the password to open" },
+    { ownerPassword: "Must be different" },
   ],
   ["an open password", { password: "a", confirmation: "a" }, {}],
   ["restrictions only", { ownerPassword: "o", preventModify: true }, {}],

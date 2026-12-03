@@ -145,8 +145,7 @@ function AddFiles({ onAdd }: { onAdd: (paths: string[]) => void }) {
   const { handleSubmit, itemProps } = useForm<{ files: string[] }>({
     initialValues: { files: [] },
     validation: {
-      files: (files) =>
-        filterFiles(files ?? [], PDF_EXTENSIONS).length > 0 ? undefined : "Choose at least one PDF file",
+      files: (files) => (filterFiles(files ?? [], PDF_EXTENSIONS).length > 0 ? undefined : "Choose a PDF file"),
     },
     onSubmit({ files }) {
       onAdd(filterFiles(files, PDF_EXTENSIONS));

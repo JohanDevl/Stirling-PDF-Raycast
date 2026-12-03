@@ -22,7 +22,7 @@ export default function Command() {
         caseSensitive: false,
         convertPDFToImage: false,
       }}
-      validate={({ terms }) => ({ terms: cleanTerms(terms) ? undefined : "Enter at least one term" })}
+      validate={({ terms }) => ({ terms: cleanTerms(terms) ? undefined : "Enter a term" })}
       buildRequests={({ files, terms, useRegex, wholeWordSearch, caseSensitive, convertPDFToImage }) =>
         files.map((file) =>
           redact(file, {

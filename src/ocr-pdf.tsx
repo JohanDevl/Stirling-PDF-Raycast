@@ -32,7 +32,7 @@ export default function Command() {
       submitTitle="Run OCR"
       progressTitle="Running OCR"
       initialValues={{ languages: ["fra", "eng"], ocrType: "skip-text", deskew: false, rotatePages: false }}
-      validate={({ languages }) => ({ languages: languages?.length ? undefined : "Choose at least one language" })}
+      validate={({ languages }) => ({ languages: languages?.length ? undefined : "Choose a language" })}
       buildRequests={({ files, languages, ocrType, deskew, rotatePages }) =>
         files.map((file) => ocr(file, { languages, ocrType, deskew, rotatePages }))
       }

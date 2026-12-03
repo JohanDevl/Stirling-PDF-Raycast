@@ -38,8 +38,8 @@ export function protectionProblems(values: Protection): Partial<Record<keyof Pro
   const hasRestrictions = values.preventPrinting || values.preventModify || values.preventExtractContent;
   const problems: Partial<Record<keyof Protection, string>> = {};
   if (!password && !ownerPassword) problems.password = "Enter a password";
-  if (password !== confirmation) problems.confirmation = "The passwords do not match";
-  if (hasRestrictions && !ownerPassword) problems.ownerPassword = "Restrictions need a permissions password";
-  if (ownerPassword && ownerPassword === password) problems.ownerPassword = "Must differ from the password to open";
+  if (password !== confirmation) problems.confirmation = "Does not match";
+  if (hasRestrictions && !ownerPassword) problems.ownerPassword = "Needed for restrictions";
+  if (ownerPassword && ownerPassword === password) problems.ownerPassword = "Must be different";
   return problems;
 }
