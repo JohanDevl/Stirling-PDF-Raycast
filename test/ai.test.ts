@@ -8,7 +8,7 @@ import {
 } from "node:fs/promises";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
@@ -22,6 +22,7 @@ vi.mock("@raycast/api", () => ({
 
 import {
   cloudConfirmation,
+  expandHome,
   readResultText,
   resolveFiles,
   runForAI,
@@ -61,6 +62,13 @@ async function serve(type: string, body: string, fileName: string) {
     selfHostedUrl: `http://127.0.0.1:${port}`,
   };
 }
+
+test("paths starting with ~ are expanded with either separator", () => {
+  expect(expandHome("~")).toBe(homedir());
+  expect(expandHome("~/Documents/a.pdf")).toBe(join(homedir(), "Documents/a.pdf"));
+  expect(expandHome("~\\a.pdf")).toBe(join(homedir(), "a.pdf"));
+  expect(expandHome("~user/a.pdf")).toBe("~user/a.pdf");
+});
 
 test("named files must exist and have a supported extension", async () => {
   expect(await resolveFiles([join(folder, "report.pdf")], [".pdf"])).toEqual({

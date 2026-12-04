@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { ConfigError } from "../extension/src/lib/backend";
-import { resolveOutputFolder } from "../extension/src/lib/output";
+import { resolveOutputFolder, resultName } from "../extension/src/lib/output";
+import type { ToolRequest } from "../extension/src/lib/tools";
 
 let folder: string;
 beforeAll(async () => {
@@ -37,3 +38,25 @@ test.each([
     ).toThrow(ConfigError);
   },
 );
+
+const request: ToolRequest = {
+  path: "misc/compress-pdf",
+  endpoint: "compress-pdf",
+  files: ["/files/report.pdf"],
+  fields: {},
+  suffix: "compressed",
+};
+
+test.each([
+  ['a<b>c:d"e|f?g*h.pdf', "abcdefgh.pdf"],
+  ["summary. . .", "summary.pdf"],
+  ["CON.pdf", "_CON.pdf"],
+  ["lpt1", "_lpt1.pdf"],
+  ["console.pdf", "console.pdf"],
+])("the served name %s is saved as %s, valid on Windows", (served, expected) => {
+  const headers = {
+    "content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(served)}`,
+    "content-type": "application/pdf",
+  };
+  expect(resultName(headers, request)).toBe(expected);
+});

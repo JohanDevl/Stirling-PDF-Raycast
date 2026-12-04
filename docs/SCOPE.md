@@ -8,7 +8,8 @@
   sent to that backend. It is never stored in this repository. A self-hosted server
   with login disabled needs no key.
 - Results are saved next to the source file and never overwrite it.
-- Input comes from the Finder selection, with a file picker as fallback.
+- Input comes from the Finder or File Explorer selection, with a file picker as fallback.
+- Runs on macOS and Windows.
 
 ## Commands (v1)
 
